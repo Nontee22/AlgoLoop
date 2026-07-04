@@ -1,9 +1,11 @@
 """题目列表视图 - Apple 极简风"""
 
 import tkinter as tk
-from tkinter import ttk
+import webbrowser
+from tkinter import ttk, messagebox
 
-from ..models import C, FONT, STAGE_LABELS
+from ..models import C, FONT, INTERVALS, STAGE_LABELS
+from ..data import set_review_stage
 
 
 class ProblemsView:
@@ -26,31 +28,6 @@ class ProblemsView:
         filter_area = tk.Frame(self.app.main_frame, bg=C["bg"])
         filter_area.pack(fill="x", padx=48, pady=(20, 16))
 
-        # 搜索框
-        search_var = tk.StringVar()
-        search_frame = tk.Frame(filter_area, bg=C["bg_secondary"],
-                                highlightthickness=1, highlightbackground=C["divider"])
-        search_frame.pack(side="left", padx=(0, 16))
-        tk.Label(search_frame, text=" 搜索", font=FONT["small"],
-                 fg=C["text_secondary"], bg=C["bg_secondary"]).pack(side="left", padx=(8, 0))
-        entry = tk.Entry(search_frame, textvariable=search_var, width=18,
-                         font=FONT["body"], bg=C["bg_secondary"],
-                         relief="flat", highlightthickness=0)
-        entry.pack(side="left", padx=8, pady=6)
-
-        # 难度筛选
-        diff_filter = tk.StringVar(value="全部")
-        diff_frame = tk.Frame(filter_area, bg=C["bg"])
-        diff_frame.pack(side="left", padx=(0, 16))
-        for d in ["全部", "容易", "中等", "困难"]:
-            rb = tk.Radiobutton(diff_frame, text=d, variable=diff_filter, value=d,
-                                font=FONT["small"], bg=C["bg"],
-                                fg=C["text_secondary"], selectcolor=C["bg"],
-                                activebackground=C["bg"], activeforeground=C["primary"],
-                                indicatoron=0, padx=10, pady=4, relief="flat",
-                                highlightthickness=0)
-            rb.pack(side="left", padx=2)
-
         # 状态筛选
         status_filter = tk.StringVar(value="全部")
         status_frame = tk.Frame(filter_area, bg=C["bg"])
@@ -63,6 +40,28 @@ class ProblemsView:
                                 indicatoron=0, padx=10, pady=4, relief="flat",
                                 highlightthickness=0)
             rb.pack(side="left", padx=2)
+
+        # 阶段调整
+        stage_options = [(f"第{days}天", i + 1) for i, days in enumerate(INTERVALS)]
+        stage_by_label = dict(stage_options)
+        stage_var = tk.StringVar(value=stage_options[0][0])
+
+        stage_area = tk.Frame(filter_area, bg=C["bg"])
+        stage_area.pack(side="right")
+        tk.Label(stage_area, text="阶段", font=FONT["small"],
+                 fg=C["text_secondary"], bg=C["bg"]).pack(side="left", padx=(0, 8))
+        stage_combo = ttk.Combobox(stage_area, textvariable=stage_var,
+                                   values=[label for label, _ in stage_options],
+                                   width=8, state="readonly", font=FONT["small"])
+        stage_combo.pack(side="left", padx=(0, 8))
+        apply_stage_btn = tk.Button(stage_area, text="应用",
+                                    font=FONT["small_bold"],
+                                    fg="white", bg=C["primary"],
+                                    activeforeground="white",
+                                    activebackground=C["primary"],
+                                    relief="flat", padx=14, pady=4,
+                                    cursor="hand2")
+        apply_stage_btn.pack(side="left")
 
         # 表格区域
         table_area = tk.Frame(self.app.main_frame, bg=C["bg"])
@@ -84,16 +83,18 @@ class ProblemsView:
                   background=[("selected", "#e8f0fe")],
                   foreground=[("selected", C["primary"])])
 
-        columns = ("id", "name", "difficulty", "stage", "reviews", "next_review")
+        columns = ("id", "name", "stage", "next_review", "link")
         tree = ttk.Treeview(table_area, columns=columns, show="headings",
                             style="Custom.Treeview")
 
         headings = {
-            "id": "#", "name": "题目", "difficulty": "难度",
-            "stage": "阶段", "reviews": "复习", "next_review": "下次"
+            "id": "#", "name": "题目",
+            "stage": "阶段", "next_review": "下次",
+            "link": "链接"
         }
-        widths = {"id": 40, "name": 320, "difficulty": 60,
-                  "stage": 70, "reviews": 50, "next_review": 90}
+        widths = {"id": 40, "name": 420,
+                  "stage": 70, "next_review": 90,
+                  "link": 60}
         for col in columns:
             tree.heading(col, text=headings[col])
             tree.column(col, width=widths[col], anchor="center" if col != "name" else "w")
@@ -104,29 +105,23 @@ class ProblemsView:
         tree.tag_configure("mastered", foreground=C["success"])
         tree.tag_configure("not_started", foreground=C["text_secondary"])
 
-        def refresh(keyword="", diff="全部", status="全部"):
+        def refresh(status="全部"):
             for item in tree.get_children():
                 tree.delete(item)
             for p in self.app.problems:
-                if keyword and keyword.lower() not in p["name"].lower():
-                    continue
-                if diff != "全部" and p["difficulty"] != diff:
-                    continue
                 pid = str(p["id"])
                 if pid in self.app.progress:
                     info = self.app.progress[pid]
-                    if info.get("next_review") == "mastered":
+                    stage_idx = info.get("stage", 0)
+                    if info.get("next_review") == "mastered" or stage_idx >= len(STAGE_LABELS) - 1:
                         stage = "已掌握"
                         nr = "—"
-                        rc = info.get("review_count", 0)
                     else:
-                        stage = STAGE_LABELS[info["stage"]]
+                        stage = STAGE_LABELS[stage_idx]
                         nr = info["next_review"]
-                        rc = info.get("review_count", 0)
                 else:
                     stage = "未开始"
                     nr = "—"
-                    rc = 0
                 if status != "全部":
                     if status == "学习中" and stage in ("未开始", "已掌握"):
                         continue
@@ -137,18 +132,86 @@ class ProblemsView:
                     tag = "mastered"
                 elif stage == "未开始":
                     tag = "not_started"
-                tree.insert("", "end",
-                            values=(p["id"], p["name"], p["difficulty"], stage, rc, nr),
+                tree.insert("", "end", iid=pid,
+                            values=(p["id"], p["name"], stage, nr,
+                                    "打开" if p.get("url") else "—"),
                             tags=(tag,))
 
         refresh()
 
         def on_change(*args):
-            refresh(search_var.get(), diff_filter.get(), status_filter.get())
+            refresh(status_filter.get())
 
-        search_var.trace_add("write", on_change)
-        diff_filter.trace_add("write", on_change)
         status_filter.trace_add("write", on_change)
+
+        def get_selected_pid():
+            selected = tree.selection()
+            if not selected:
+                return None
+            values = tree.item(selected[0], "values")
+            if not values:
+                return None
+            try:
+                return int(values[0])
+            except (ValueError, TypeError):
+                return None
+
+        def apply_stage():
+            pid = get_selected_pid()
+            if pid is None:
+                messagebox.showinfo("提示", "请先选择一道题")
+                return
+            stage = stage_by_label[stage_var.get()]
+            next_review = set_review_stage(pid, stage, self.app.progress)
+            refresh(status_filter.get())
+            item_id = str(pid)
+            if tree.exists(item_id):
+                tree.selection_set(item_id)
+                tree.focus(item_id)
+                tree.see(item_id)
+            messagebox.showinfo("已更新", f"下次复习：{next_review}")
+
+        apply_stage_btn.configure(command=apply_stage)
+
+        def on_tree_select(event):
+            pid = get_selected_pid()
+            if pid is None:
+                return
+            info = self.app.progress.get(str(pid))
+            stage_idx = info.get("stage", 0) if info else 0
+            if 1 <= stage_idx <= len(INTERVALS):
+                stage_var.set(STAGE_LABELS[stage_idx])
+
+        def open_problem_url(item):
+            values = tree.item(item, "values")
+            if not values:
+                return
+            try:
+                pid = int(values[0])
+            except (ValueError, TypeError):
+                return
+            problem = self.app.problem_map.get(pid)
+            url = problem.get("url") if problem else ""
+            if url:
+                webbrowser.open(url)
+
+        def on_tree_click(event):
+            if tree.identify_region(event.x, event.y) != "cell":
+                return
+            if tree.identify_column(event.x) != "#5":
+                return
+            item = tree.identify_row(event.y)
+            if item:
+                open_problem_url(item)
+
+        def on_tree_double_click(event):
+            item = tree.identify_row(event.y)
+            if item:
+                open_problem_url(item)
+
+        tree.bind("<Button-1>", on_tree_click)
+        tree.bind("<Double-1>", on_tree_double_click)
+        tree.bind("<<TreeviewSelect>>", on_tree_select)
 
         tree.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")

@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from ..models import C, FONT, DIFF_COLORS, DIFF_BG
+from ..models import C, FONT
 from ..widgets import RoundedButton, draw_rounded_rect
 from ..data import (
     get_today_str, get_today_display_tasks,
@@ -160,12 +160,6 @@ class DashboardView:
                 # 右侧标签
                 tag_frame = tk.Frame(row, bg=C["bg"])
                 tag_frame.pack(side="right")
-
-                diff = p["difficulty"]
-                tk.Label(tag_frame, text=diff, font=FONT["tiny"],
-                         fg=DIFF_COLORS.get(diff, "#333"),
-                         bg=DIFF_BG.get(diff, "#f5f5f5"),
-                         padx=8, pady=2).pack(side="left", padx=(0, 8))
 
                 if not is_done:
                     is_new = str(pid) not in self.app.progress

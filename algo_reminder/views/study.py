@@ -4,7 +4,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import messagebox
 
-from ..models import C, FONT, DIFF_COLORS, DIFF_BG, STAGE_LABELS
+from ..models import C, FONT, STAGE_LABELS
 from ..widgets import RoundedButton, draw_rounded_rect
 from ..data import (
     get_today_str, get_today_display_tasks, mark_problem,
@@ -87,12 +87,6 @@ class StudyView:
         tag_bg = C["success"] if is_new else C["primary"]
         tk.Label(tag_row, text=f" {tag_text} ", font=FONT["tiny"],
                  fg="white", bg=tag_bg, padx=8, pady=2).pack(side="left")
-
-        diff = p["difficulty"]
-        tk.Label(tag_row, text=f" {diff} ", font=FONT["tiny"],
-                 fg=DIFF_COLORS.get(diff, "#333"),
-                 bg=DIFF_BG.get(diff, "#f5f5f5"),
-                 padx=8, pady=2).pack(side="left", padx=(8, 0))
 
         # 题目名
         tk.Label(card, text=p["name"], font=("Microsoft YaHei", 26, "bold"),

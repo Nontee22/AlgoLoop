@@ -84,14 +84,36 @@ def get_today_str():
     return datetime.now().strftime("%Y-%m-%d")
 
 
+def defer_unfinished_logged_tasks(progress):
+    """将旧日志中未完成的进度题顺延到今天。"""
+    log = load_json(DAILY_LOG_FILE, {})
+    log_date = log.get("date")
+    today = get_today_str()
+    if not log_date or log_date == today:
+        return
+
+    changed = False
+    for pid in log.get("tasks", []):
+        info = progress.get(str(pid))
+        if not info or info.get("next_review") == "mastered":
+            continue
+        if info.get("last_review") != log_date:
+            info["next_review"] = today
+            changed = True
+
+    if changed:
+        save_progress(progress)
+
+
 def get_today_tasks(problems, progress, settings):
     """计算今天应该分配的题目（新题 + 到期复习题）"""
     today = get_today_str()
     review_tasks = []
     for pid_str, info in progress.items():
-        if info["stage"] >= len(INTERVALS):
+        next_review = info.get("next_review")
+        if next_review == "mastered":
             continue
-        if info["next_review"] <= today:
+        if next_review and next_review <= today:
             review_tasks.append(int(pid_str))
 
     studied_ids = set(int(k) for k in progress.keys())
@@ -108,6 +130,7 @@ def get_today_display_tasks(problems, progress, settings):
     - 如果日志为空（今天第一次打开），才调用 get_today_tasks 分配新题+复习题
     - 到期复习题始终动态加入
     """
+    defer_unfinished_logged_tasks(progress)
     today = get_today_str()
     log = load_daily_log()
 
@@ -115,9 +138,10 @@ def get_today_display_tasks(problems, progress, settings):
         # 今天已经分配过，只补充到期的复习题（不加新题）
         review_due = []
         for pid_str, info in progress.items():
-            if info["stage"] >= len(INTERVALS):
+            next_review = info.get("next_review")
+            if next_review == "mastered":
                 continue
-            if info["next_review"] <= today:
+            if next_review and next_review <= today:
                 review_due.append(int(pid_str))
         all_ids = list(dict.fromkeys(log["tasks"] + review_due))
     else:
@@ -168,14 +192,48 @@ def mark_problem(pid, mastered, progress):
         if mastered:
             ns = info["stage"] + 1
             info["stage"] = ns
-            if ns < len(INTERVALS):
-                info["next_review"] = (datetime.now() + timedelta(days=INTERVALS[ns])).strftime("%Y-%m-%d")
+            if ns <= len(INTERVALS):
+                info["next_review"] = (datetime.now() + timedelta(days=INTERVALS[ns - 1])).strftime("%Y-%m-%d")
             else:
+                info["stage"] = len(INTERVALS) + 1
                 info["next_review"] = "mastered"
         else:
             info["stage"] = 0
             info["next_review"] = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
     save_progress(progress)
+
+
+def set_review_stage(pid, stage, progress):
+    """手动设置题目复习阶段。
+
+    今天已完成的题按阶段间隔安排；今天未完成的题顺延到明天。
+    """
+    if stage < 1 or stage > len(INTERVALS):
+        raise ValueError(f"stage must be between 1 and {len(INTERVALS)}")
+
+    today = get_today_str()
+    pid_str = str(pid)
+    info = progress.get(pid_str)
+    completed_today = bool(info and info.get("last_review") == today)
+    days = INTERVALS[stage - 1] if completed_today else 1
+    next_review = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+
+    if pid_str not in progress:
+        progress[pid_str] = {
+            "stage": stage,
+            "first_study": today,
+            "last_review": "",
+            "next_review": next_review,
+            "review_count": 0,
+        }
+    else:
+        info["stage"] = stage
+        info.setdefault("first_study", today)
+        info["next_review"] = next_review
+        info["review_count"] = info.get("review_count", 0)
+
+    save_progress(progress)
+    return next_review
 
 
 def get_new_candidates(problems, progress):
