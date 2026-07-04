@@ -1,5 +1,19 @@
 [
+  {"id": 1, "name": "无重复字符的最长子串", "url": "https://leetcode.cn/problems/longest-substring-without-repeating-characters/"},
+  {"id": 2, "name": "LRU缓存机制", "url": "https://leetcode.cn/problems/lru-cache/"},
+  {"id": 3, "name": "K 个一组翻转链表", "url": "https://leetcode.cn/problems/reverse-nodes-in-k-group/"},
+  {"id": 4, "name": "数组中的第K个最大元素", "url": "https://leetcode.cn/problems/kth-largest-element-in-an-array/"},
+  {"id": 5, "name": "三数之和", "url": "https://leetcode.cn/problems/3sum/"},
+  {"id": 6, "name": "反转链表", "url": "https://leetcode.cn/problems/reverse-linked-list/"},
+  {"id": 7, "name": "岛屿数量", "url": "https://leetcode.cn/problems/number-of-islands/"},
+  {"id": 8, "name": "最长回文子串", "url": "https://leetcode.cn/problems/longest-palindromic-substring/"},
+  {"id": 9, "name": "手撕快速排序", "url": "https://leetcode.cn/problems/sort-an-array/"},
+  {"id": 10, "name": "重排链表", "url": "https://leetcode.cn/problems/reorder-list/"},
+  {"id": 11, "name": "二叉树的层序遍历", "url": "https://leetcode.cn/problems/binary-tree-level-order-traversal/"},
+  {"id": 12, "name": "合并区间", "url": "https://leetcode.cn/problems/merge-intervals/"},
+  {"id": 13, "name": "有效的括号", "url": "https://leetcode.cn/problems/valid-parentheses/"},
   {"id": 14, "name": "最长上升子序列", "url": "https://leetcode.cn/problems/longest-increasing-subsequence/"},
+  {"id": 15, "name": "合并两个有序数组", "url": "https://leetcode.cn/problems/merge-sorted-array/"},
   {"id": 16, "name": "字符串相加", "url": "https://leetcode.cn/problems/add-strings/"},
   {"id": 17, "name": "合并K个排序链表", "url": "https://leetcode.cn/problems/merge-k-sorted-lists/"},
   {"id": 18, "name": "搜索旋转排序数组", "url": "https://leetcode.cn/problems/search-in-rotated-sorted-array/"},
@@ -106,4 +120,3 @@
   {"id": 119, "name": "求根到叶子节点数字之和", "url": "https://leetcode.cn/problems/sum-root-to-leaf-numbers/"},
   {"id": 120, "name": "三角形最小路径和", "url": "https://leetcode.cn/problems/triangle/"}
 ]
-

@@ -166,7 +166,8 @@ class DashboardView:
                     tag_text = "新" if is_new else "复习"
                     tag_color = C["success"] if is_new else C["primary"]
                     tk.Label(tag_frame, text=tag_text, font=FONT["tiny"],
-                             fg=tag_color, bg=C["bg"]).pack(side="left")
+                             fg=tag_color, bg=C["bg_secondary"],
+                             padx=8, pady=2).pack(side="left")
 
                 # 分割线
                 if idx < len(all_tasks) - 1:
@@ -176,7 +177,12 @@ class DashboardView:
         action_area = tk.Frame(inner, bg=C["bg"])
         action_area.pack(fill="x", padx=48, pady=(32, 40))
 
-        if not pending_tasks and all_tasks:
+        if pending_tasks:
+            RoundedButton(action_area, text="开始刷题",
+                          command=self.app.start_study,
+                          width=140, height=44, bg_color=C["primary"],
+                          font=FONT["body_bold"]).pack(anchor="w")
+        elif all_tasks:
             tk.Label(action_area, text="今日任务已全部完成",
                      font=FONT["h3"], fg=C["success"],
                      bg=C["bg"]).pack(anchor="w")

@@ -1,5 +1,6 @@
 """自定义 UI 组件 - Apple 极简风"""
 
+import inspect
 import tkinter as tk
 from .models import C, FONT
 
@@ -28,8 +29,8 @@ class RoundedButton(tk.Canvas):
         self.w = width
         self.h = height
         self._draw()
-        self.bind("<Enter>", lambda e: self._draw(hover=True))
-        self.bind("<Leave>", lambda e: self._draw())
+        self.bind("<Enter>", lambda e=None: self._draw(hover=True))
+        self.bind("<Leave>", lambda e=None: self._draw())
         self.bind("<Button-1>", self._click)
 
     def _draw(self, hover=False):
@@ -69,10 +70,19 @@ class RoundedButton(tk.Canvas):
         self.create_line(0, r, 0, h-r, fill=color)
         self.create_line(w, r, w, h-r, fill=color)
 
-    def _click(self, e):
+    def _click(self, e=None):
         self._draw(hover=True)
         self.after(100, lambda: self._draw())
         if self.command:
+            self._invoke_command(e)
+
+    def _invoke_command(self, e=None):
+        """支持无参 command，也兼容误写成接收 event 的回调。"""
+        try:
+            inspect.signature(self.command).bind()
+        except (TypeError, ValueError):
+            self.command(e)
+        else:
             self.command()
 
     def _darken(self, color, amount=15):

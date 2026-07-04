@@ -89,9 +89,14 @@ class StudyView:
                  fg="white", bg=tag_bg, padx=8, pady=2).pack(side="left")
 
         # 题目名
-        tk.Label(card, text=p["name"], font=("Microsoft YaHei", 26, "bold"),
-                 fg=C["text"], bg=C["bg_secondary"],
-                 wraplength=600, justify="left").pack(anchor="w", pady=(24, 8))
+        title_label = tk.Label(card, text=p["name"], font=("Microsoft YaHei", 26, "bold"),
+                               fg=C["text"], bg=C["bg_secondary"],
+                               wraplength=600, justify="left")
+        title_label.pack(anchor="w", pady=(24, 8))
+
+        def _resize_title(event=None):
+            title_label.configure(wraplength=max(360, card.winfo_width() - 96))
+        card.bind("<Configure>", _resize_title)
 
         # 跳转链接
         url = p.get("url", "")
@@ -99,9 +104,9 @@ class StudyView:
             link = tk.Label(card, text="打开题目 →", font=FONT["small_bold"],
                             fg=C["primary"], bg=C["bg_secondary"], cursor="hand2")
             link.pack(anchor="w", pady=(0, 16))
-            link.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
-            link.bind("<Enter>", lambda e, l=link: l.configure(fg="#005ec4"))
-            link.bind("<Leave>", lambda e, l=link: l.configure(fg=C["primary"]))
+            link.bind("<Button-1>", lambda e=None, u=url: webbrowser.open(u))
+            link.bind("<Enter>", lambda e=None, l=link: l.configure(fg="#005ec4"))
+            link.bind("<Leave>", lambda e=None, l=link: l.configure(fg=C["primary"]))
 
         # 元信息
         meta_frame = tk.Frame(card, bg=C["bg_secondary"])
@@ -128,7 +133,7 @@ class StudyView:
         stage_row = tk.Frame(stage_area, bg=C["bg_secondary"])
         stage_row.pack(anchor="w")
 
-        cur_stage = 0 if is_new else self.app.progress[str(pid)]["stage"]
+        cur_stage = 0 if is_new else min(self.app.progress[str(pid)]["stage"], len(STAGE_LABELS) - 1)
         for i, label in enumerate(STAGE_LABELS[:-1]):
             done = i <= cur_stage
             fg = "white" if done else C["text_secondary"]
@@ -141,16 +146,16 @@ class StudyView:
         btn_area.pack(fill="x", padx=48, pady=(0, 16))
 
         btn_row = tk.Frame(btn_area, bg=C["bg"])
-        btn_row.pack(fill="x")
+        btn_row.pack(anchor="center")
 
-        RoundedButton(btn_row, text="不会", command=lambda: self._on_answer(pid, False),
-                      width=200, height=48, bg_color=C["danger"],
+        RoundedButton(btn_row, text="不会", command=lambda e=None: self._on_answer(pid, False),
+                      width=170, height=48, bg_color=C["danger"],
                       font=FONT["h3"]).pack(side="left", padx=(0, 12))
-        RoundedButton(btn_row, text="会了", command=lambda: self._on_answer(pid, True),
-                      width=200, height=48, bg_color=C["success"],
+        RoundedButton(btn_row, text="会了", command=lambda e=None: self._on_answer(pid, True),
+                      width=170, height=48, bg_color=C["success"],
                       font=FONT["h3"]).pack(side="left", padx=(0, 12))
-        RoundedButton(btn_row, text="跳过", command=lambda: self._on_skip(),
-                      width=100, height=48, bg_color=C["text_secondary"],
+        RoundedButton(btn_row, text="跳过", command=lambda e=None: self._on_skip(),
+                      width=110, height=48, bg_color=C["text_secondary"],
                       font=FONT["body"]).pack(side="left")
 
         # 快捷键提示
@@ -159,10 +164,10 @@ class StudyView:
                  bg=C["bg"]).pack(pady=(0, 16))
 
         # 绑定键盘
-        self.app.root.bind("<Key-a>", lambda e: self._on_answer(pid, False))
-        self.app.root.bind("<Key-d>", lambda e: self._on_answer(pid, True))
-        self.app.root.bind("<Key-s>", lambda e: self._on_skip())
-        self.app.root.bind("<space>", lambda e: self._on_answer(pid, True))
+        self.app.root.bind("<Key-a>", lambda e=None: self._on_answer(pid, False))
+        self.app.root.bind("<Key-d>", lambda e=None: self._on_answer(pid, True))
+        self.app.root.bind("<Key-s>", lambda e=None: self._on_skip())
+        self.app.root.bind("<space>", lambda e=None: self._on_answer(pid, True))
 
     def _unbind_keys(self):
         for k in ["<Key-a>", "<Key-d>", "<Key-s>", "<space>"]:
@@ -241,7 +246,7 @@ class StudyView:
                           font=FONT["body_bold"]).pack(side="left", padx=(0, 12))
 
         RoundedButton(btn_area, text="返回概览",
-                      command=lambda: self.app._navigate("dashboard"),
+                      command=lambda e=None: self.app._navigate("dashboard"),
                       width=140, height=44, bg_color=C["text_secondary"],
                       font=FONT["body_bold"], style="outlined").pack(side="left")
 

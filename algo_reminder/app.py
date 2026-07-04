@@ -3,7 +3,7 @@
 import tkinter as tk
 
 from .models import C, FONT
-from .data import load_problems, load_progress, load_settings
+from .data import defer_unfinished_logged_tasks, load_problems, load_progress, load_settings
 from .views.dashboard import DashboardView
 from .views.study import StudyView
 from .views.problems import ProblemsView
@@ -22,6 +22,7 @@ class AlgoReminderApp:
         self.problems = load_problems()
         self.progress = load_progress()
         self.settings = load_settings()
+        defer_unfinished_logged_tasks(self.progress)
         self.problem_map = {p["id"]: p for p in self.problems}
 
         # 状态

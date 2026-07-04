@@ -31,3 +31,5 @@ desktop.ini
 
 # 日志
 *.log
+
+settings.json

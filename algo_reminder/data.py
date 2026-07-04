@@ -85,7 +85,7 @@ def get_today_str():
 
 
 def defer_unfinished_logged_tasks(progress):
-    """将旧日志中未完成的进度题顺延到今天。"""
+    """将旧日志中未完成的任务安排到今天，阶段保持不变。"""
     log = load_json(DAILY_LOG_FILE, {})
     log_date = log.get("date")
     today = get_today_str()
@@ -94,12 +94,24 @@ def defer_unfinished_logged_tasks(progress):
 
     changed = False
     for pid in log.get("tasks", []):
-        info = progress.get(str(pid))
-        if not info or info.get("next_review") == "mastered":
+        pid_str = str(pid)
+        info = progress.get(pid_str)
+        if info and info.get("next_review") == "mastered":
             continue
-        if info.get("last_review") != log_date:
+        if info and info.get("last_review", "") >= log_date:
+            continue
+
+        if not info:
+            progress[pid_str] = {
+                "stage": 0,
+                "first_study": log_date,
+                "last_review": "",
+                "next_review": today,
+                "review_count": 0,
+            }
+        else:
             info["next_review"] = today
-            changed = True
+        changed = True
 
     if changed:
         save_progress(progress)
@@ -204,19 +216,14 @@ def mark_problem(pid, mastered, progress):
 
 
 def set_review_stage(pid, stage, progress):
-    """手动设置题目复习阶段。
-
-    今天已完成的题按阶段间隔安排；今天未完成的题顺延到明天。
-    """
+    """手动设置题目复习阶段，并按今天 + 阶段天数安排下次复习。"""
     if stage < 1 or stage > len(INTERVALS):
         raise ValueError(f"stage must be between 1 and {len(INTERVALS)}")
 
     today = get_today_str()
     pid_str = str(pid)
     info = progress.get(pid_str)
-    completed_today = bool(info and info.get("last_review") == today)
-    days = INTERVALS[stage - 1] if completed_today else 1
-    next_review = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
+    next_review = (datetime.now() + timedelta(days=INTERVALS[stage - 1])).strftime("%Y-%m-%d")
 
     if pid_str not in progress:
         progress[pid_str] = {
