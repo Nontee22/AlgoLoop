@@ -14,7 +14,7 @@ class AlgoReminderApp:
     def __init__(self, root):
         self.root = root
         self.root.title("Algo Review")
-        self.root.geometry("1000x700")
+        self.root.geometry("1040x720")
         self.root.minsize(800, 600)
         self.root.configure(bg=C["bg"])
 
@@ -42,13 +42,13 @@ class AlgoReminderApp:
     def _build_layout(self):
         """顶部导航条 + 内容区"""
         # 顶部导航条
-        self.navbar = tk.Frame(self.root, bg=C["bg"], height=56)
+        self.navbar = tk.Frame(self.root, bg=C["bg"], height=64)
         self.navbar.pack(fill="x")
         self.navbar.pack_propagate(False)
 
         # Logo（左侧）
-        logo = tk.Label(self.navbar, text="Algo", font=("Microsoft YaHei", 18, "bold"),
-                        fg=C["primary"], bg=C["bg"])
+        logo = tk.Label(self.navbar, text="Algo Review", font=FONT["h2"],
+                        fg=C["text"], bg=C["bg"])
         logo.pack(side="left", padx=(32, 0), pady=12)
 
         # Tab 导航（居中）
@@ -66,7 +66,7 @@ class AlgoReminderApp:
 
         for key, label in nav_items:
             tab_frame = tk.Frame(tab_container, bg=C["bg"])
-            tab_frame.pack(side="left", padx=20)
+            tab_frame.pack(side="left", padx=18)
 
             tab_label = tk.Label(tab_frame, text=label, font=FONT["body"],
                                  fg=C["tab_inactive"], bg=C["bg"],

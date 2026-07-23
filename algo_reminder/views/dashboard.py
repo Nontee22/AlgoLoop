@@ -77,15 +77,15 @@ class DashboardView:
         ]
 
         for i, (label, value, color) in enumerate(card_data):
-            card = tk.Frame(cards_area, bg=C["bg_secondary"], padx=20, pady=16,
+            card = tk.Frame(cards_area, bg=C["card"], padx=22, pady=18,
                             highlightthickness=1, highlightbackground=C["divider"])
             card.grid(row=0, column=i, padx=6, sticky="nsew")
             cards_area.columnconfigure(i, weight=1)
 
-            tk.Label(card, text=value, font=("Microsoft YaHei", 24, "bold"),
-                     fg=color, bg=C["bg_secondary"]).pack(anchor="w")
+            tk.Label(card, text=value, font=("Microsoft YaHei UI", 24, "bold"),
+                     fg=color, bg=C["card"]).pack(anchor="w")
             tk.Label(card, text=label, font=FONT["small"],
-                     fg=C["text_secondary"], bg=C["bg_secondary"]).pack(anchor="w", pady=(4, 0))
+                     fg=C["text_secondary"], bg=C["card"]).pack(anchor="w", pady=(4, 0))
 
         # ===== 总进度 =====
         progress_area = tk.Frame(inner, bg=C["bg"])
@@ -165,8 +165,9 @@ class DashboardView:
                     is_new = str(pid) not in self.app.progress
                     tag_text = "新" if is_new else "复习"
                     tag_color = C["success"] if is_new else C["primary"]
+                    tag_bg = C["success_bg"] if is_new else C["primary_bg"]
                     tk.Label(tag_frame, text=tag_text, font=FONT["tiny"],
-                             fg=tag_color, bg=C["bg_secondary"],
+                             fg=tag_color, bg=tag_bg,
                              padx=8, pady=2).pack(side="left")
 
                 # 分割线

@@ -1,4 +1,4 @@
-"""自定义 UI 组件 - Apple 极简风"""
+"""自定义 UI 组件 - Premium utilitarian minimalism"""
 
 import inspect
 import tkinter as tk
@@ -6,10 +6,10 @@ from .models import C, FONT
 
 
 class RoundedButton(tk.Canvas):
-    """圆角按钮 - filled 风格（主操作）"""
+    """低圆角按钮 - filled / outlined 风格"""
 
     def __init__(self, parent, text="", command=None, width=200, height=44,
-                 bg_color=None, fg_color="white", radius=20,
+                 bg_color=None, fg_color="white", radius=8,
                  font=None, style="filled", **kw):
         if bg_color is None:
             bg_color = C["primary"]
@@ -38,14 +38,13 @@ class RoundedButton(tk.Canvas):
         r, w, h = self.radius, self.w, self.h
 
         if self.style == "filled":
-            c = self._darken(self.bg, 15) if hover else self.bg
+            c = self._darken(self.bg, 8) if hover else self.bg
             fg = self.fg
             self._draw_shape(c)
         else:  # outlined
-            c = C["bg_secondary"] if hover else "white"
+            c = C["bg_secondary"] if hover else C["card"]
             fg = self.bg
             self._draw_shape(c)
-            # 描边效果
             self._draw_border(self.bg)
 
         self.create_text(w // 2, h // 2, text=self.text, fill=fg, font=self.font)

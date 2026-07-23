@@ -33,20 +33,20 @@ class ProblemsView:
         selected_info.pack(anchor="w", pady=(4, 0))
 
         # 工具栏
-        filter_area = tk.Frame(self.app.main_frame, bg=C["bg_secondary"],
+        filter_area = tk.Frame(self.app.main_frame, bg=C["card"],
                                padx=14, pady=10,
                                highlightthickness=1, highlightbackground=C["divider"])
         filter_area.pack(fill="x", padx=48, pady=(18, 14))
 
         # 状态筛选
         status_filter = tk.StringVar(value="全部")
-        status_frame = tk.Frame(filter_area, bg=C["bg_secondary"])
+        status_frame = tk.Frame(filter_area, bg=C["card"])
         status_frame.pack(side="left")
         for s in ["全部", "未开始", "学习中", "已掌握"]:
             rb = tk.Radiobutton(status_frame, text=s, variable=status_filter, value=s,
-                                font=FONT["small_bold"], bg=C["bg_secondary"],
-                                fg=C["text_secondary"], selectcolor="#e8f0fe",
-                                activebackground=C["bg_secondary"],
+                                font=FONT["small_bold"], bg=C["card"],
+                                fg=C["text_secondary"], selectcolor=C["selected"],
+                                activebackground=C["card"],
                                 activeforeground=C["primary"],
                                 indicatoron=0, padx=12, pady=5, relief="flat",
                                 highlightthickness=0)
@@ -57,10 +57,10 @@ class ProblemsView:
         stage_by_label = dict(stage_options)
         stage_var = tk.StringVar(value=stage_options[0][0])
 
-        stage_area = tk.Frame(filter_area, bg=C["bg_secondary"])
+        stage_area = tk.Frame(filter_area, bg=C["card"])
         stage_area.pack(side="right")
         tk.Label(stage_area, text="阶段", font=FONT["small"],
-                 fg=C["text_secondary"], bg=C["bg_secondary"]).pack(side="left", padx=(0, 8))
+                 fg=C["text_secondary"], bg=C["card"]).pack(side="left", padx=(0, 8))
         stage_combo = ttk.Combobox(stage_area, textvariable=stage_var,
                                    values=[label for label, _ in stage_options],
                                    width=8, state="readonly", font=FONT["small"])
@@ -69,7 +69,7 @@ class ProblemsView:
                                     font=FONT["small_bold"],
                                     fg="white", bg=C["primary"],
                                     activeforeground="white",
-                                    activebackground=C["primary"],
+                                    activebackground=C["primary_hover"],
                                     relief="flat", padx=14, pady=4,
                                     cursor="hand2")
         apply_stage_btn.pack(side="left")
@@ -92,7 +92,7 @@ class ProblemsView:
                         background=C["bg_secondary"],
                         foreground=C["text_secondary"])
         style.map("Custom.Treeview",
-                  background=[("selected", "#e8f0fe")],
+                  background=[("selected", C["selected"])],
                   foreground=[("selected", C["primary"])])
 
         columns = ("id", "name", "stage", "next_review", "link")
@@ -128,13 +128,13 @@ class ProblemsView:
                     stage_idx = info.get("stage", 0)
                     if info.get("next_review") == "mastered" or stage_idx >= len(STAGE_LABELS) - 1:
                         stage = "已掌握"
-                        nr = "—"
+                        nr = "-"
                     else:
                         stage = STAGE_LABELS[stage_idx]
-                        nr = info.get("next_review", "—")
+                        nr = info.get("next_review", "-")
                 else:
                     stage = "未开始"
-                    nr = "—"
+                    nr = "-"
                 if status != "全部":
                     if status == "学习中" and stage in ("未开始", "已掌握"):
                         continue
@@ -145,11 +145,11 @@ class ProblemsView:
                     tag = "mastered"
                 elif stage == "未开始":
                     tag = "not_started"
-                elif nr != "—" and nr <= today:
+                elif nr != "-" and nr <= today:
                     tag = "due"
                 tree.insert("", "end", iid=pid,
                             values=(p["id"], p["name"], stage, nr,
-                                    "打开" if p.get("url") else "—"),
+                                    "打开" if p.get("url") else "-"),
                             tags=(tag,))
 
         refresh()
@@ -212,16 +212,16 @@ class ProblemsView:
             stage_idx = info.get("stage", 0)
             if info.get("next_review") == "mastered":
                 stage_text = "已掌握"
-                next_review = "—"
+                next_review = "-"
             elif stage_idx >= len(STAGE_LABELS) - 1:
                 stage_text = "已掌握"
-                next_review = "—"
+                next_review = "-"
             elif 0 <= stage_idx < len(STAGE_LABELS):
                 stage_text = STAGE_LABELS[stage_idx]
-                next_review = info.get("next_review", "—")
+                next_review = info.get("next_review", "-")
             else:
                 stage_text = "未开始"
-                next_review = "—"
+                next_review = "-"
             selected_info.configure(
                 text=f"已选：{problem['name']}    阶段：{stage_text}    下次：{next_review}"
             )

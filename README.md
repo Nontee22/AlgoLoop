@@ -31,12 +31,12 @@
 [
   {
     "id": 1,
-    "title": "两数之和",
+    "name": "两数之和",
     "url": "https://leetcode.cn/problems/two-sum/"
   },
   {
     "id": 2,
-    "title": "两数相加",
+    "name": "两数相加",
     "url": "https://leetcode.cn/problems/add-two-numbers/"
   }
 ]
@@ -44,13 +44,17 @@
 
 ### 运行
 
-直接双击 `启动.bat`
+日常使用直接双击 `启动.bat`，不会显示控制台窗口。
+
+排查问题时双击 `启动-显示控制台.bat`，会显示控制台并在异常退出时暂停。
 
 或
 
 ```bash
 python run.py
 ```
+
+隐藏启动模式下如果出现异常，可查看 `logs/app.log`。
 
 
 
@@ -59,12 +63,14 @@ python run.py
 ```
 AlgoLoop/
 ├── run.py                      # 启动入口
-├── 启动.bat                     # Windows 快捷启动
+├── 启动.bat                     # Windows 快捷启动（隐藏控制台）
+├── 启动-显示控制台.bat           # Windows 排错启动（显示控制台）
 ├── problems.json               # 题库数据
 ├── settings.json               # 用户设置（运行时生成）
 ├── progress.json               # 学习进度（运行时生成）
 ├── progress.json.bak           # 进度备份
 ├── daily_log.json              # 每日日志（运行时生成）
+├── logs/                       # 应用日志（运行时生成）
 └── algo_reminder/              # 核心代码
     ├── __init__.py
     ├── main.py                 # 应用入口
