@@ -1,4 +1,4 @@
-# AlgoLoop v4
+# AlgoLoop
 
 AlgoLoop 是一款 Windows 本地桌面端间隔复习工具，用来把算法题练习变成稳定、可持续的日常循环。
 
