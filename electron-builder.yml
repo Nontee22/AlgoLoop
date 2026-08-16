@@ -1,0 +1,18 @@
+appId: com.algoloop.desktop
+productName: AlgoLoop
+copyright: Copyright © 2026 AlgoLoop
+directories:
+  output: release
+files:
+  - out/**/*
+  - package.json
+asar: true
+win:
+  icon: build/icon.ico
+  target:
+    - target: portable
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-portable-${arch}.${ext}
+portable:
+  requestExecutionLevel: user
