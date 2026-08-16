@@ -110,7 +110,7 @@ N皇后,https://leetcode.cn/problems/n-queens
 翻转二叉树,https://leetcode.cn/problems/invert-binary-tree
 跳跃游戏 II,https://leetcode.cn/problems/jump-game-ii
 最大矩形,https://leetcode.cn/problems/maximal-rectangle
-x 的整数 n 次幂函数,,https://leetcode.cn/problems/powx-n
+x 的整数 n 次幂函数,https://leetcode.cn/problems/powx-n
 分隔链表,https://leetcode.cn/problems/partition-list
 最大间距,https://leetcode.cn/problems/maximum-gap
 戳气球,https://leetcode.cn/problems/burst-balloons
