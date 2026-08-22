@@ -22,7 +22,6 @@ const emit = defineEmits<{ close: [] }>()
         >
           <header class="modal-header">
             <div>
-              <p class="eyebrow">AlgoLoop</p>
               <h2>{{ title }}</h2>
               <p v-if="description" class="modal-description">{{ description }}</p>
             </div>

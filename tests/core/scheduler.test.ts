@@ -30,7 +30,7 @@ function log(date: string, items: Array<[string, 'pending' | 'done']>): DailyLog
 }
 
 describe('daily scheduler', () => {
-  it('orders carryover, all due reviews, then the new quota', () => {
+  it('orders carryover, all due reviews, then the new quota in library order', () => {
     const state: AppState = createInitialState()
     state.settings.dailyNew = 2
     state.problems = [
@@ -49,8 +49,8 @@ describe('daily scheduler', () => {
       { problemId: 'carry', kind: 'carryover' },
       { problemId: 'review-early', kind: 'review' },
       { problemId: 'review-late', kind: 'review' },
-      { problemId: 'new-early', kind: 'new' },
-      { problemId: 'new-late', kind: 'new' }
+      { problemId: 'new-late', kind: 'new' },
+      { problemId: 'new-early', kind: 'new' }
     ])
   })
 
@@ -85,5 +85,27 @@ describe('daily scheduler', () => {
     state.dailyLogs['2026-08-13'] = log('2026-08-13', [['carry', 'pending']])
     state.dailyLogs['2026-08-14'] = log('2026-08-14', [['carry', 'pending']])
     expect(planTodayTasks(state, '2026-08-15')).toEqual([{ problemId: 'carry', kind: 'carryover' }])
+  })
+
+  it('keeps new questions in library order when a login day was missed', () => {
+    const state = createInitialState()
+    state.settings.dailyNew = 2
+    state.problems = [
+      problem('first', '2026-08-15T00:00:00.000Z'),
+      problem('second', '2026-08-15T00:00:00.000Z'),
+      problem('third', '2026-08-15T00:00:00.000Z'),
+      problem('fourth', '2026-08-15T00:00:00.000Z'),
+      problem('fifth', '2026-08-15T00:00:00.000Z')
+    ]
+    state.dailyLogs['2026-08-15'] = log('2026-08-15', [
+      ['first', 'done'],
+      ['second', 'done']
+    ])
+
+    expect(planTodayTasks(state, '2026-08-17')).toEqual([
+      { problemId: 'third', kind: 'new' },
+      { problemId: 'fourth', kind: 'new' },
+      { problemId: 'fifth', kind: 'new' }
+    ])
   })
 })

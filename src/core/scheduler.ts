@@ -1,6 +1,6 @@
 import type { AppState, DailyLog, Progress, TaskKind, TaskPlanItem, TaskSnapshot, TaskView } from '@shared/types'
 import { createInitialProgress } from '@shared/types'
-import { isBusinessDate } from './date'
+import { differenceInBusinessDays, isBusinessDate } from './date'
 
 export function planTodayTasks(state: AppState, today: string): TaskPlanItem[] {
   if (!isBusinessDate(today)) throw new Error('调度日期无效')
@@ -9,6 +9,7 @@ export function planTodayTasks(state: AppState, today: string): TaskPlanItem[] {
   if (existing) return existing.tasks.map((task) => ({ problemId: task.problemId, kind: task.kind }))
 
   const problemIds = new Set(state.problems.map((problem) => problem.id))
+  const problemOrder = new Map(state.problems.map((problem, index) => [problem.id, index]))
   const carryoverIds = new Set<string>()
   const carryover: TaskPlanItem[] = []
 
@@ -27,6 +28,12 @@ export function planTodayTasks(state: AppState, today: string): TaskPlanItem[] {
         })
     })
 
+  carryover.sort(
+    (left, right) =>
+      (problemOrder.get(left.problemId) ?? Number.MAX_SAFE_INTEGER) -
+      (problemOrder.get(right.problemId) ?? Number.MAX_SAFE_INTEGER)
+  )
+
   const reviews = state.problems
     .filter((problem) => {
       if (carryoverIds.has(problem.id)) return false
@@ -38,8 +45,8 @@ export function planTodayTasks(state: AppState, today: string): TaskPlanItem[] {
       const rightProgress = state.progress[right.id] as Progress
       return (
         (leftProgress.nextReviewOn as string).localeCompare(rightProgress.nextReviewOn as string) ||
-        left.createdAt.localeCompare(right.createdAt) ||
-        left.id.localeCompare(right.id)
+        (problemOrder.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+          (problemOrder.get(right.id) ?? Number.MAX_SAFE_INTEGER)
       )
     })
     .map<TaskPlanItem>((problem) => ({ problemId: problem.id, kind: 'review' }))
@@ -47,14 +54,23 @@ export function planTodayTasks(state: AppState, today: string): TaskPlanItem[] {
   const assignedIds = new Set(
     Object.values(state.dailyLogs).flatMap((log) => log.tasks.map((task) => task.problemId))
   )
+  const lastLoggedDate = Object.values(state.dailyLogs)
+    .map((log) => log.date)
+    .filter((date) => date < today)
+    .sort()
+    .at(-1)
+  const elapsedDays = lastLoggedDate ? Math.max(1, differenceInBusinessDays(lastLoggedDate, today)) : 1
+  const newQuota = state.settings.dailyNew * elapsedDays
+
+  // Keep the array order: it is the user's visible library order. Sorting by
+  // createdAt is not stable for batch imports because those rows share a timestamp.
   const newProblems = state.problems
     .filter((problem) => {
       if (carryoverIds.has(problem.id) || assignedIds.has(problem.id)) return false
       const progress = state.progress[problem.id]
       return !progress || (progress.stage === 0 && progress.nextReviewOn === null && progress.firstLearnedOn === null)
     })
-    .sort((left, right) => left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id))
-    .slice(0, state.settings.dailyNew)
+    .slice(0, newQuota)
     .map<TaskPlanItem>((problem) => ({ problemId: problem.id, kind: 'new' }))
 
   return [...carryover, ...reviews, ...newProblems]

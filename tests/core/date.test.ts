@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addBusinessDays, isBusinessDate, localBusinessDate } from '@core/date'
+import { addBusinessDays, differenceInBusinessDays, isBusinessDate, localBusinessDate } from '@core/date'
 
 describe('business date helpers', () => {
   it('crosses months and years without using 24-hour arithmetic', () => {
@@ -21,5 +21,10 @@ describe('business date helpers', () => {
 
   it('uses local calendar fields for the business date', () => {
     expect(localBusinessDate(new Date(2026, 7, 15, 23, 59))).toBe('2026-08-15')
+  })
+
+  it('calculates elapsed calendar days across a missed login', () => {
+    expect(differenceInBusinessDays('2026-08-15', '2026-08-17')).toBe(2)
+    expect(differenceInBusinessDays('2026-08-17', '2026-08-15')).toBe(-2)
   })
 })

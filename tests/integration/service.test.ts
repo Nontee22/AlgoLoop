@@ -35,6 +35,31 @@ describe('AlgoLoopService integration', () => {
     expect(startedAgain.totalCount).toBe(3)
   })
 
+  it('catches up missed days and preserves import order for new tasks', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'algoloop-service-'))
+    directories.push(directory)
+    const repository = new StorageRepository(directory)
+    await repository.initialize()
+    let current = new Date(2026, 7, 15, 9)
+    const service = new AlgoLoopService(repository, { now: () => new Date(current) })
+
+    await service.addProblems({ text: 'A\nB\nC\nD\nE\nF\nG' })
+    const firstDay = await service.startTodaySession()
+    expect(firstDay.tasks.map((task) => task.problem.title)).toEqual(['A', 'B', 'C'])
+
+    current = new Date(2026, 7, 17, 9)
+    const afterMissedDay = await service.previewTodayTasks()
+    expect(afterMissedDay.tasks.map((task) => [task.problem.title, task.kind])).toEqual([
+      ['A', 'carryover'],
+      ['B', 'carryover'],
+      ['C', 'carryover'],
+      ['D', 'new'],
+      ['E', 'new'],
+      ['F', 'new'],
+      ['G', 'new']
+    ])
+  })
+
   it('updates task and progress together, is idempotent, and can undo', async () => {
     const { service } = await createService(new Date(2026, 7, 15, 9))
     await service.addProblems({ text: 'A' })

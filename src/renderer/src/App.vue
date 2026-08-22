@@ -20,7 +20,7 @@ onMounted(() => store.load())
         <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
         <span>
           <strong>AlgoLoop</strong>
-          <small>间隔复习 · 本地优先</small>
+          <small>本地复习</small>
         </span>
       </button>
 
@@ -44,7 +44,7 @@ onMounted(() => store.load())
     <main class="main-content">
       <div v-if="store.state.loading" class="loading-state" role="status">
         <span class="loader"></span>
-        <p>正在整理你的学习计划…</p>
+        <p>加载中…</p>
       </div>
       <Transition v-else name="page" mode="out-in">
         <StudyPage v-if="page === 'study'" key="study" @open-library="page = 'library'" />
@@ -62,7 +62,7 @@ onMounted(() => store.load())
     <BaseModal
       :open="Boolean(store.state.error)"
       title="操作没有完成"
-      description="本地数据未被写入不完整状态，你可以关闭提示后重试。"
+      description="请重试。"
       @close="store.clearError"
     >
       <div class="error-detail">{{ store.state.error }}</div>

@@ -28,6 +28,18 @@ export function addBusinessDays(date: string, days: number): string {
   ].join('-')
 }
 
+/** Returns the number of calendar days from left to right. */
+export function differenceInBusinessDays(left: string, right: string): number {
+  if (!isBusinessDate(left) || !isBusinessDate(right)) {
+    throw new Error('无效的业务日期')
+  }
+  const [leftYear, leftMonth, leftDay] = left.split('-').map(Number) as [number, number, number]
+  const [rightYear, rightMonth, rightDay] = right.split('-').map(Number) as [number, number, number]
+  const leftTime = Date.UTC(leftYear, leftMonth - 1, leftDay)
+  const rightTime = Date.UTC(rightYear, rightMonth - 1, rightDay)
+  return Math.round((rightTime - leftTime) / 86_400_000)
+}
+
 export function localBusinessDate(date: Date): string {
   return [
     date.getFullYear().toString().padStart(4, '0'),
